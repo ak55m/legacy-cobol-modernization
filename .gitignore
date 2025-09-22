@@ -46,3 +46,6 @@ coverage/
 
 # Kubernetes secrets (if any real ones are added)
 k8s/secrets-real.yaml
+
+# macOS resource fork files
+._*
