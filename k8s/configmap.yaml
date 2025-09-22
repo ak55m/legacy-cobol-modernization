@@ -1,0 +1,84 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cobol-config
+  namespace: cobol-banking
+  labels:
+    app: cobol-banking
+    component: configuration
+data:
+  # COBOL Application Settings
+  cobol.properties: |
+    # COBOL Interest Calculator Configuration
+    calculation.precision=2
+    calculation.max_principal=999999999.99
+    calculation.max_rate=100.0
+    calculation.max_years=100
+    calculation.timeout_seconds=30
+    
+    # Logging Configuration
+    log.level=INFO
+    log.format=JSON
+    log.include_cobol_output=true
+    
+    # Performance Settings
+    calculation.cache_enabled=false
+    calculation.parallel_enabled=false
+
+  # API Configuration
+  api.properties: |
+    # Node.js API Configuration
+    NODE_ENV=production
+    PORT=3000
+    LOG_LEVEL=info
+    
+    # CORS Settings
+    CORS_ORIGIN=*
+    CORS_METHODS=GET,POST,OPTIONS
+    
+    # Rate Limiting
+    RATE_LIMIT_WINDOW_MS=60000
+    RATE_LIMIT_MAX_REQUESTS=100
+    
+    # Health Check
+    HEALTH_CHECK_INTERVAL=30000
+    HEALTH_CHECK_TIMEOUT=5000
+    
+    # Security
+    HELMET_ENABLED=true
+    TRUST_PROXY=true
+
+  # Kubernetes Environment
+  environment.properties: |
+    # Environment Configuration
+    ENVIRONMENT=production
+    CLUSTER_NAME=cobol-banking-cluster
+    NAMESPACE=cobol-banking
+    
+    # Service Discovery
+    COBOL_SERVICE_HOST=cobol-service
+    COBOL_SERVICE_PORT=8080
+    
+    # Monitoring
+    PROMETHEUS_ENABLED=true
+    METRICS_PORT=9090
+    
+    # Tracing
+    JAEGER_ENABLED=false
+    JAEGER_ENDPOINT=http://jaeger-collector:14268/api/traces
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cobol-secrets
+  namespace: cobol-banking
+  labels:
+    app: cobol-banking
+    component: secrets
+type: Opaque
+data:
+  # Base64 encoded values (these are demo values)
+  api-key: Y29ib2wtYXBpLWtleS0yMDI1  # cobol-api-key-2025
+  db-password: ZGVtby1wYXNzd29yZA==      # demo-password
+  jwt-secret: bXktand0LXNlY3JldC1rZXk=   # my-jwt-secret-key

@@ -1,0 +1,48 @@
+# Build artifacts
+cobol/interest-calc
+cobol/*.o
+cobol/*.i
+cobol/*.c.h
+cobol/*.c.l.h
+
+# Node.js
+api/node_modules/
+api/npm-debug.log*
+api/yarn-debug.log*
+api/yarn-error.log*
+api/.npm
+
+# Docker
+docker-compose.yml
+build-info.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Coverage
+coverage/
+
+# Kubernetes secrets (if any real ones are added)
+k8s/secrets-real.yaml

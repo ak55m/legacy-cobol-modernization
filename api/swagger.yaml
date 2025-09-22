@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: COBOL Interest Calculator API
+  description: |
+    REST API wrapper for legacy COBOL interest calculation program.
+    
+    This API demonstrates mainframe-to-cloud modernization by containerizing
+    a traditional COBOL program and exposing it as a modern microservice.
+    
+    **Use Case**: A bank's legacy COBOL interest calculation program running
+    in Kubernetes alongside modern services.
+  version: 1.0.0
+  contact:
+    name: Mainframe Modernization Demo
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: http://cobol-api-service:3000
+    description: Kubernetes service
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Returns the health status of the API service
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  timestamp:
+                    type: string
+                    format: date-time
+                  service:
+                    type: string
+                    example: COBOL Interest Calculator API
+                  version:
+                    type: string
+                    example: 1.0.0
+
+  /calculate-interest:
+    post:
+      summary: Calculate interest using COBOL program
+      description: |
+        Calculates simple or compound interest using the legacy COBOL program.
+        
+        **Simple Interest Formula**: I = P × R × T
+        **Compound Interest Formula**: A = P(1 + r/n)^(nt)
+        
+        Where:
+        - P = Principal amount
+        - R/r = Annual interest rate
+        - T/t = Time in years  
+        - n = Compounding frequency per year
+      tags:
+        - Interest Calculation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterestCalculationRequest'
+            examples:
+              simple_interest:
+                summary: Simple Interest Example
+                value:
+                  principal: 1000
+                  rate: 5.5
+                  years: 3
+                  type: simple
+              compound_interest:
+                summary: Compound Interest Example
+                value:
+                  principal: 5000
+                  rate: 4.25
+                  years: 10
+                  type: compound
+                  compoundFrequency: 12
+      responses:
+        '200':
+          description: Interest calculation successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterestCalculationResponse'
+        '400':
+          description: Invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Calculation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    
+    get:
+      summary: Calculate interest (query parameters)
+      description: |
+        Simple GET endpoint for testing. Use POST method for production.
+      tags:
+        - Interest Calculation
+      parameters:
+        - name: principal
+          in: query
+          schema:
+            type: number
+            default: 1000
+          example: 1000
+        - name: rate
+          in: query
+          schema:
+            type: number
+            default: 5.0
+          example: 5.0
+        - name: years
+          in: query
+          schema:
+            type: integer
+            default: 5
+          example: 5
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [simple, compound]
+            default: compound
+          example: compound
+        - name: freq
+          in: query
+          schema:
+            type: integer
+            default: 12
+          example: 12
+      responses:
+        '200':
+          description: Interest calculation successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterestCalculationResponse'
+
+components:
+  schemas:
+    InterestCalculationRequest:
+      type: object
+      required:
+        - principal
+        - rate
+        - years
+        - type
+      properties:
+        principal:
+          type: number
+          minimum: 0.01
+          maximum: 999999999.99
+          description: Principal amount in dollars
+          example: 1000
+        rate:
+          type: number
+          minimum: 0.01
+          maximum: 100
+          description: Annual interest rate as percentage
+          example: 5.25
+        years:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Time period in years
+          example: 5
+        type:
+          type: string
+          enum: [simple, compound, S, C, s, c]
+          description: Type of interest calculation
+          example: compound
+        compoundFrequency:
+          type: integer
+          minimum: 1
+          maximum: 365
+          default: 1
+          description: Compounding frequency per year (for compound interest only)
+          example: 12
+
+    InterestCalculationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        timestamp:
+          type: string
+          format: date-time
+        calculation:
+          type: object
+          properties:
+            principal:
+              type: number
+              example: 1000.00
+            rate:
+              type: number
+              example: 5.25
+            years:
+              type: integer
+              example: 5
+            type:
+              type: string
+              example: compound
+            compound_frequency:
+              type: integer
+              example: 12
+            interest_earned:
+              type: number
+              example: 295.42
+            total_amount:
+              type: number
+              example: 1295.42
+        metadata:
+          type: object
+          properties:
+            service:
+              type: string
+              example: Legacy COBOL Interest Calculator
+            execution_time_ms:
+              type: integer
+              example: 45
+            cobol_logs:
+              type: string
+              example: "COBOL INTEREST CALCULATOR STARTING..."
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Validation failed
+        message:
+          type: string
+          example: Invalid input parameters
+        details:
+          type: array
+          items:
+            type: string
+          example: ["principal must be greater than 0"]
+        timestamp:
+          type: string
+          format: date-time
+
+tags:
+  - name: Health
+    description: Service health monitoring
+  - name: Interest Calculation
+    description: COBOL-powered interest calculations
